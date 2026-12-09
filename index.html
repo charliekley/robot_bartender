@@ -53,33 +53,37 @@ header{padding:56px 0 48px}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video .soon{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8e1;text-align:center;padding:24px}
 
-/* order demo */
-.demo{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
-.demo>div{min-width:0}
-.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;height:380px}
-.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:85%;padding:9px 13px;border-radius:14px;font-size:15.5px;line-height:1.45}
-.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
-.you{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.ask{display:flex;border-top:1px solid var(--line)}
-.ask input{flex:1;min-width:0;border:0;background:transparent;padding:14px 16px;font:inherit;color:var(--ink)}
-.ask button{border:0;background:var(--ink);color:#fff;padding:0 20px;font:inherit;font-weight:650;cursor:pointer;border-bottom-right-radius:5px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:5px 12px;cursor:pointer}
-.cup{display:flex;flex-direction:column;align-items:center;gap:14px}
-.glass{width:150px;height:190px;border:3px solid var(--ink);border-top:0;border-radius:0 0 22px 22px;position:relative;overflow:hidden;background:#fff}
-.fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .9s ease, background-color .6s ease}
-.recipe{font-size:15px;color:var(--muted);text-align:center;min-height:48px}
-.note{font-size:14px;color:var(--muted);margin-top:14px}
-
-/* pipeline: a real sequence, so it is numbered */
-.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
-.steps li{counter-increment:s;border-top:4px solid var(--ink);padding-top:12px}
-.steps li::before{content:counter(s);font-variation-settings:"wdth" 125;font-weight:800;font-size:26px;display:block;margin-bottom:4px}
-.steps li:nth-child(1){border-color:var(--red)}.steps li:nth-child(2){border-color:var(--yellow)}
-.steps li:nth-child(3){border-color:var(--blue)}.steps li:nth-child(4){border-color:var(--orange)}
-.steps li:nth-child(5){border-color:var(--purple)}
-.steps p{font-size:15px;color:var(--muted);margin:0}
+/* animated order flow */
+.make{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 26px}
+.make button{font:inherit;font-weight:650;font-size:16px;display:inline-flex;align-items:center;gap:10px;
+  background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:10px 18px;cursor:pointer}
+.make button i{width:14px;height:14px;border-radius:50%;display:inline-block}
+@media (hover:hover){.make button:hover:not(:disabled){background:var(--ink);color:#fff}}
+.make button:disabled{opacity:.45;cursor:default}
+.flow{display:grid;grid-template-columns:150px 1fr 140px;gap:18px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px}
+.said{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:15px;line-height:1.4}
+.said .who{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative}
+.stages li{border:2px solid var(--line);border-radius:6px;padding:10px;background:#fff;min-height:150px;
+  transition:border-color .3s, transform .3s, box-shadow .3s;position:relative}
+.stages li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--line);transition:background .3s}
+.stages h3{font-size:16px;margin-bottom:4px}
+.stages .what{font-size:13px;color:var(--muted);margin:0}
+.stages .out{font-size:13px;font-weight:650;margin:8px 0 0;min-height:2.6em}
+.stages li.on{border-color:var(--hue,var(--ink));transform:translateY(-4px);box-shadow:0 6px 0 -2px var(--hue,var(--ink))}
+.stages li.done{border-color:var(--ink)}
+.stages li.done::after{background:var(--ink)}
+.cup{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.said::after,.cup::before{content:"";position:absolute;top:50%;width:18px;height:2px;background:var(--line);transition:background .3s}
+.said::after{right:-20px}.cup::before{left:-18px;top:62px}
+.flow.going .said::after,.flow.served .cup::before{background:var(--ink)}
+.glass{width:96px;height:124px;border:3px solid var(--ink);border-top:0;border-radius:0 0 16px 16px;position:relative;overflow:hidden;background:#fff}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .8s ease, background-color .8s ease}
+.glass.stir .fill{animation:swirl .5s linear 4}
+@keyframes swirl{0%,100%{transform:skewX(0)}25%{transform:skewX(6deg)}75%{transform:skewX(-6deg)}}
+.recipe{font-size:14px;color:var(--muted);text-align:center}
+.note{font-size:14.5px;color:var(--muted);margin-top:16px}
 
 /* my role */
 .role{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px}
@@ -102,9 +106,16 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
 .links{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
 .links a{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:650}
 
+@media (max-width:900px){
+  .flow{grid-template-columns:1fr;padding:18px}
+  .stages{grid-template-columns:1fr}
+  .stages li{min-height:0}
+  .stages li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-12px;width:2px;height:10px}
+  .stages li.on{transform:translateX(4px)}
+  .said::after,.cup::before{display:none}
+}
 @media (max-width:800px){
-  .demo,.role,.fix,.shots{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr 1fr}
+  .role,.fix,.shots{grid-template-columns:1fr}
   section{padding:56px 0}
 }
 </style>
@@ -119,47 +130,30 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
   <div class="video" id="video"><div class="soon">The full run video will go here.</div></div>
 </header>
 
-<section id="order">
-  <div class="wrap">
-    <h2>Order a drink</h2>
-    <p class="prose">The three ingredients are the primary colors, so the menu is color mixing: orange is red and yellow, green is blue and yellow, purple is red and blue. Try ordering the way a customer would.</p>
-    <div class="demo">
-      <div>
-        <div class="chat">
-          <div class="log" id="log" aria-live="polite"></div>
-          <form class="ask" id="ask">
-            <label for="q" class="sr" style="position:absolute;left:-9999px">Your order</label>
-            <input id="q" autocomplete="off" placeholder="Type an order, e.g. something grape flavored">
-            <button type="submit">Send</button>
-          </form>
-        </div>
-        <div class="chips" id="chips">
-          <button type="button">something grape flavored</button>
-          <button type="button">a sunset please</button>
-          <button type="button">make me a mojito</button>
-          <button type="button">what's your favorite movie?</button>
-        </div>
-      </div>
-      <div class="cup">
-        <div class="glass" aria-hidden="true"><div class="fill" id="fill"></div></div>
-        <div class="recipe" id="recipe">The mixing cup is empty.</div>
-      </div>
-    </div>
-    <p class="note prose">This demo runs the robot's first ordering layer in your browser: exact drink names and aliases, then a read-back you have to confirm. On the robot, requests with no exact match go to a small language model (Qwen2.5-0.5B) running locally, which can only answer with a drink from this menu.</p>
-  </div>
-</section>
-
 <section id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <p class="prose">Everything was built and tested first in Gazebo with MoveIt 2, then moved to the real arm in ROS 2. Each move is a short list of named steps that stops at the first failure, so the arm never carries on from a bad state.</p>
-    <ol class="steps">
-      <li><h3>Order</h3><p>Typed order becomes a recipe from a fixed menu, confirmed by the customer.</p></li>
-      <li><h3>Find</h3><p>An overhead RealSense camera finds each painted bottle by color, mapped to the table with six calibration dots.</p></li>
-      <li><h3>Arrange</h3><p>The arm grabs each bottle from the top and sets it on an exact spot, so small camera errors stop mattering.</p></li>
-      <li><h3>Pour</h3><p>A side grasp carries each ingredient over the mixing cup and tips it 110 degrees.</p></li>
-      <li><h3>Stir</h3><p>The arm picks up the spoon, stirs in small circles, puts it back and returns home.</p></li>
-    </ol>
+    <p class="prose">The three ingredients are the primary colors, so the menu is color mixing: orange is red and yellow, green is blue and yellow, purple is red and blue. Pick a drink to watch an order travel through the system.</p>
+    <div class="make" id="make">
+      <button type="button" data-drink="orange"><i style="background:var(--orange)"></i>Make orange</button>
+      <button type="button" data-drink="green"><i style="background:var(--green)"></i>Make green</button>
+      <button type="button" data-drink="purple"><i style="background:var(--purple)"></i>Make purple</button>
+    </div>
+    <div class="flow" id="flow">
+      <div class="said" id="said"><span class="who">Customer</span><span id="saidText">Pick a drink above.</span></div>
+      <ol class="stages">
+        <li data-stage="0"><h3>Order</h3><p class="what">Text becomes a menu drink, read back and confirmed.</p><p class="out"></p></li>
+        <li data-stage="1"><h3>Find</h3><p class="what">The overhead camera finds each bottle by its paint color.</p><p class="out"></p></li>
+        <li data-stage="2"><h3>Arrange</h3><p class="what">Top grabs set each bottle on an exact spot.</p><p class="out"></p></li>
+        <li data-stage="3"><h3>Pour</h3><p class="what">Side grasp, carry over the cup, tip 110&deg;.</p><p class="out"></p></li>
+        <li data-stage="4"><h3>Stir</h3><p class="what">Pick up the spoon, stir, return home.</p><p class="out"></p></li>
+      </ol>
+      <div class="cup">
+        <div class="glass" aria-hidden="true"><div class="fill" id="fill"></div></div>
+        <div class="recipe" id="recipe" aria-live="polite">Empty cup</div>
+      </div>
+    </div>
+    <p class="note prose">On the robot, exact drink names and aliases ("sunset" means orange) are matched in code first; anything vaguer goes to a small language model (Qwen2.5-0.5B) running locally, which can only answer with a drink from this menu. Everything was built in Gazebo with MoveIt 2, then moved to the real arm, and each move is a short list of named steps that stops at the first failure.</p>
     <figure>
       <div class="shots">
         <div><img src="images/pour-tipping.png" alt="Simulated Gen3 Lite tipping a bottle over the mixing cup in Gazebo" onerror="this.parentElement.remove()"><figcaption>Pouring in simulation.</figcaption></div>
@@ -223,7 +217,6 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
   <div class="wrap">
     <div class="links">
       <a href="paper.pdf">Read the paper (PDF)</a>
-      <a href="https://www.linkedin.com/in/charlie-kley">LinkedIn</a>
     </div>
     <p>Built with ROS 2, MoveIt 2, Gazebo, OpenCV, llama-cpp-python and a Kinova Gen3 Lite. Charlie Kley, Duke University.</p>
   </div>
@@ -239,64 +232,65 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
     '" title="Robot bartender video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';
 })();
 
-// ---- order demo: same menu and rules as the robot's first layer ----
+// ---- animated order: same menu as the robot's recipes.yaml ----
 const MENU = {
-  orange: {mix:["red","yellow"], color:"var(--orange)", aliases:["sunset","tequila sunrise"]},
-  green:  {mix:["blue","yellow"], color:"var(--green)",  aliases:["lime","margarita"]},
-  purple: {mix:["red","blue"],    color:"var(--purple)", aliases:["grape","violet"]}
+  orange: {mix:["red","yellow"], hue:"var(--orange)", said:"A sunset please!"},
+  green:  {mix:["blue","yellow"], hue:"var(--green)",  said:"Something lime, please."},
+  purple: {mix:["red","blue"],    hue:"var(--purple)", said:"Something grape flavored?"}
 };
-const YES = ["yes","yeah","yep","yup","sure","correct","right","ok","okay","absolutely","definitely","please"];
-const NO = ["no","nope","nah","wrong","cancel","not"];
-const STEER = "What can I get you to drink?";
-let pending = null;
-const log = document.getElementById("log"), fill = document.getElementById("fill"), recipe = document.getElementById("recipe");
+const cap = w => w[0].toUpperCase() + w.slice(1);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STEP = reduce ? 0 : 1300;
+const stages = [...document.querySelectorAll(".stages li")];
+const fill = document.getElementById("fill"), glass = fill.parentElement;
+const recipe = document.getElementById("recipe"), said = document.getElementById("saidText");
+const buttons = [...document.querySelectorAll("#make button")];
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-function say(text, who){
-  const d = document.createElement("div");
-  d.className = "msg " + who; d.textContent = text;
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
-}
-function words(t){ return (t.toLowerCase().match(/[a-z']+/g) || []); }
-function findDrinks(t){
-  const low = t.toLowerCase(), found = [];
-  for (const [name, d] of Object.entries(MENU)) {
-    if ([name, ...d.aliases].some(term => new RegExp("\\b" + term + "\\b").test(low))) found.push(name);
-  }
-  return found;
-}
-function article(w){ return /^[aeiou]/.test(w) ? "an" : "a"; }
-function pour(name){
+async function make(name){
   const d = MENU[name];
-  fill.style.height = "0"; recipe.textContent = "Pouring " + d.mix[0] + "...";
-  fill.style.backgroundColor = "var(--" + d.mix[0] + ")";
-  setTimeout(() => { fill.style.height = "40%"; }, 50);
-  setTimeout(() => { recipe.textContent = "Pouring " + d.mix[1] + "..."; fill.style.backgroundColor = "var(--" + d.mix[1] + ")"; fill.style.height = "70%"; }, 1000);
-  setTimeout(() => { fill.style.backgroundColor = d.color; recipe.textContent = name[0].toUpperCase() + name.slice(1) + ": 1 oz " + d.mix[0] + " + 1 oz " + d.mix[1] + ", stirred."; }, 2000);
-}
-function respond(text){
-  const w = words(text);
-  if (pending) {
-    const drink = pending; pending = null;
-    const yes = w.some(x => YES.includes(x)), no = w.some(x => NO.includes(x));
-    if (yes && !no) { say("Great, one " + drink + " coming up!", "bot"); pour(drink); return; }
-    if (no && w.length <= 3) { say("No problem. " + STEER, "bot"); return; }
+  buttons.forEach(b => b.disabled = true);
+  const flow = document.getElementById("flow"); flow.classList.remove("served"); flow.classList.add("going");
+  stages.forEach(li => { li.classList.remove("on","done"); li.querySelector(".out").textContent = ""; });
+  fill.style.transition = "none"; fill.style.height = "0"; void fill.offsetHeight; fill.style.transition = "";
+  glass.classList.remove("stir");
+  recipe.textContent = "Empty cup";
+  said.textContent = "\u201c" + d.said + "\u201d";
+  const outs = [
+    cap(name) + ", confirmed with a \u201cyes\u201d",
+    cap(d.mix[0]) + " and " + d.mix[1] + " bottles located",
+    "Both bottles on their spots",
+    null,
+    "Stirred, arm back home"
+  ];
+  for (let i = 0; i < stages.length; i++) {
+    const li = stages[i];
+    li.style.setProperty("--hue", i === 3 ? "var(--" + d.mix[0] + ")" : d.hue);
+    li.classList.add("on");
+    if (i === 3) {
+      for (const [k, ing] of d.mix.entries()) {
+        li.style.setProperty("--hue", "var(--" + ing + ")");
+        li.querySelector(".out").textContent = "Pouring 1 oz " + ing;
+        recipe.textContent = "Pouring " + ing;
+        fill.style.backgroundColor = "var(--" + ing + ")";
+        fill.style.height = k === 0 ? "38%" : "72%";
+        await wait(STEP);
+      }
+      li.querySelector(".out").textContent = "1 oz " + d.mix[0] + " + 1 oz " + d.mix[1];
+    } else {
+      li.querySelector(".out").textContent = outs[i];
+      if (i === 4) { glass.classList.add("stir"); fill.style.backgroundColor = d.hue; }
+      await wait(STEP);
+    }
+    li.classList.remove("on"); li.classList.add("done");
   }
-  const found = findDrinks(text);
-  if (found.length === 1) { pending = found[0]; say("You'd like " + article(found[0]) + " " + found[0] + ", is that right?", "bot"); return; }
-  if (found.length > 1) { say("Just one at a time, please. Which would you like: " + found.join(", ") + "?", "bot"); return; }
-  say("I can make orange, green or purple. " + STEER, "bot");
+  flow.classList.add("served");
+  recipe.textContent = cap(name) + " is ready";
+  buttons.forEach(b => b.disabled = false);
 }
-function send(text){
-  text = text.trim(); if (!text) return;
-  say(text, "you"); setTimeout(() => respond(text), 350);
-}
-document.getElementById("ask").addEventListener("submit", e => {
-  e.preventDefault(); const q = document.getElementById("q"); send(q.value); q.value = "";
+document.getElementById("make").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b && !b.disabled) make(b.dataset.drink);
 });
-document.getElementById("chips").addEventListener("click", e => {
-  if (e.target.tagName === "BUTTON") send(e.target.textContent);
-});
-say("Hi! I can make orange, green or purple. " + STEER, "bot");
 </script>
 </body>
 </html>
