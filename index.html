@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Bartender | Charlie Kley</title>
+<meta name="description" content="A Kinova Gen3 Lite that takes a drink order in plain language, finds the ingredients with a camera, then pours and stirs. Final project, Intro to Robotics, Duke University, Fall 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  /* ---------------------------------------------------------------
+     EDIT HERE: paste your YouTube video id (the part after v= ).
+     Leave it empty and the page shows a "video coming soon" box.
+     --------------------------------------------------------------- */
+</style>
+<script>window.VIDEO_ID = "";</script>
+<style>
+:root{
+  --paper:#E9EDF1;      /* lab table paper, cool grey */
+  --panel:#F7F9FB;
+  --ink:#16222E;        /* deep navy ink */
+  --muted:#4E5D6B;
+  --line:#C9D1D9;
+  --red:#D3263A; --yellow:#F2B705; --blue:#1F62D6;
+  --orange:#EE6B1E; --green:#2E9E4F; --purple:#7B3FB8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;
+  font-size:17px;line-height:1.6}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.prose{max-width:68ch}
+h1,h2,h3{font-variation-settings:"wdth" 125;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,8vw,96px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:750;margin-bottom:18px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 14px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+
+/* hero: the three ingredient stripes */
+header{padding:56px 0 48px}
+.pours{display:flex;gap:10px;height:14px;margin-bottom:36px}
+.pours span{flex:1;border-radius:2px}
+.pours .r{background:var(--red)}.pours .y{background:var(--yellow)}.pours .b{background:var(--blue)}
+.lede{font-size:clamp(19px,2.2vw,23px);max-width:42ch;margin-top:22px;color:var(--ink)}
+.byline{color:var(--muted);margin-top:18px;font-size:15px}
+.video{margin-top:40px;aspect-ratio:16/9;background:var(--ink);border-radius:6px;overflow:hidden;position:relative}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .soon{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8e1;text-align:center;padding:24px}
+
+/* order demo */
+.demo{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+.demo>div{min-width:0}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;height:380px}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:9px 13px;border-radius:14px;font-size:15.5px;line-height:1.45}
+.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.you{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ask{display:flex;border-top:1px solid var(--line)}
+.ask input{flex:1;min-width:0;border:0;background:transparent;padding:14px 16px;font:inherit;color:var(--ink)}
+.ask button{border:0;background:var(--ink);color:#fff;padding:0 20px;font:inherit;font-weight:650;cursor:pointer;border-bottom-right-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:5px 12px;cursor:pointer}
+.cup{display:flex;flex-direction:column;align-items:center;gap:14px}
+.glass{width:150px;height:190px;border:3px solid var(--ink);border-top:0;border-radius:0 0 22px 22px;position:relative;overflow:hidden;background:#fff}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .9s ease, background-color .6s ease}
+.recipe{font-size:15px;color:var(--muted);text-align:center;min-height:48px}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+
+/* pipeline: a real sequence, so it is numbered */
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid var(--ink);padding-top:12px}
+.steps li::before{content:counter(s);font-variation-settings:"wdth" 125;font-weight:800;font-size:26px;display:block;margin-bottom:4px}
+.steps li:nth-child(1){border-color:var(--red)}.steps li:nth-child(2){border-color:var(--yellow)}
+.steps li:nth-child(3){border-color:var(--blue)}.steps li:nth-child(4){border-color:var(--orange)}
+.steps li:nth-child(5){border-color:var(--purple)}
+.steps p{font-size:15px;color:var(--muted);margin:0}
+
+/* my role */
+.role{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px}
+.role ul{padding-left:20px;margin:8px 0 0}.role li{margin-bottom:8px}
+
+/* fixes: problem / fix pairs */
+.fixes{margin-top:8px}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:18px 0;border-bottom:1px solid var(--line)}
+.fix:last-child{border-bottom:0}
+.fix .k{font-weight:700;display:block;margin-bottom:2px}
+.fix .p .k{color:var(--red)}.fix .f .k{color:var(--green)}
+
+figure{margin:28px 0 0}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.shots img{width:100%;border-radius:6px;border:1px solid var(--line);display:block;background:var(--panel)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.results{padding-left:20px}.results li{margin-bottom:8px}
+
+footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+.links a{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:650}
+
+@media (max-width:800px){
+  .demo,.role,.fix,.shots{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  section{padding:56px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="pours" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="b"></span></div>
+  <h1>Robot Bartender</h1>
+  <p class="lede">A Kinova Gen3 Lite arm that takes a drink order in plain language, finds the ingredients with a camera, then pours and stirs.</p>
+  <p class="byline">Charlie Kley, with Jack Johnston, Mckayla Dockham and Kalkidan Behailu. Final project, Intro to Robotics and Automation, Duke University, Fall 2026.</p>
+  <div class="video" id="video"><div class="soon">The full run video will go here.</div></div>
+</header>
+
+<section id="order">
+  <div class="wrap">
+    <h2>Order a drink</h2>
+    <p class="prose">The three ingredients are the primary colors, so the menu is color mixing: orange is red and yellow, green is blue and yellow, purple is red and blue. Try ordering the way a customer would.</p>
+    <div class="demo">
+      <div>
+        <div class="chat">
+          <div class="log" id="log" aria-live="polite"></div>
+          <form class="ask" id="ask">
+            <label for="q" class="sr" style="position:absolute;left:-9999px">Your order</label>
+            <input id="q" autocomplete="off" placeholder="Type an order, e.g. something grape flavored">
+            <button type="submit">Send</button>
+          </form>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button">something grape flavored</button>
+          <button type="button">a sunset please</button>
+          <button type="button">make me a mojito</button>
+          <button type="button">what's your favorite movie?</button>
+        </div>
+      </div>
+      <div class="cup">
+        <div class="glass" aria-hidden="true"><div class="fill" id="fill"></div></div>
+        <div class="recipe" id="recipe">The mixing cup is empty.</div>
+      </div>
+    </div>
+    <p class="note prose">This demo runs the robot's first ordering layer in your browser: exact drink names and aliases, then a read-back you have to confirm. On the robot, requests with no exact match go to a small language model (Qwen2.5-0.5B) running locally, which can only answer with a drink from this menu.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="prose">Everything was built and tested first in Gazebo with MoveIt 2, then moved to the real arm in ROS 2. Each move is a short list of named steps that stops at the first failure, so the arm never carries on from a bad state.</p>
+    <ol class="steps">
+      <li><h3>Order</h3><p>Typed order becomes a recipe from a fixed menu, confirmed by the customer.</p></li>
+      <li><h3>Find</h3><p>An overhead RealSense camera finds each painted bottle by color, mapped to the table with six calibration dots.</p></li>
+      <li><h3>Arrange</h3><p>The arm grabs each bottle from the top and sets it on an exact spot, so small camera errors stop mattering.</p></li>
+      <li><h3>Pour</h3><p>A side grasp carries each ingredient over the mixing cup and tips it 110 degrees.</p></li>
+      <li><h3>Stir</h3><p>The arm picks up the spoon, stirs in small circles, puts it back and returns home.</p></li>
+    </ol>
+    <figure>
+      <div class="shots">
+        <div><img src="images/pour-tipping.png" alt="Simulated Gen3 Lite tipping a bottle over the mixing cup in Gazebo" onerror="this.parentElement.remove()"><figcaption>Pouring in simulation.</figcaption></div>
+        <div><img src="images/your_image_detected.png" alt="Overhead camera frame with numbered calibration dots and detected bottles" onerror="this.parentElement.remove()"><figcaption>What the camera sees on the real table.</figcaption></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section id="role">
+  <div class="wrap">
+    <h2>My part</h2>
+    <div class="role">
+      <div>
+        <h3>The ordering system</h3>
+        <ul>
+          <li>Ran an open-source model (Qwen2.5-0.5B) locally through llama-cpp-python: no API keys, no internet, no cost during the demo.</li>
+          <li>Built a recipe file the whole team used. The model only picks a drink name; ingredients, amounts and stations come from the file, so it can never invent a recipe.</li>
+          <li>Wrapped the model in code checks: exact names and aliases first, JSON output validated, every order read back and confirmed, and off-topic replies steered back to ordering.</li>
+          <li>Published orders over ROS 2 for the motion code, with tests for menu orders, off-menu requests, bad model output and the confirmation flow.</li>
+          <li>Built a speech-to-text front end with faster-whisper. We couldn't get a microphone, so the demo used typed orders.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>The physical objects</h3>
+        <ul>
+          <li>Designed the three ingredient bottles, the mixing cup and the stirring spoon in CAD, and 3D-printed them.</li>
+          <li>Shared their critical dimensions with the team, since the motion code depends on them: a wrong grip width means a missed grab or a spilled drink.</li>
+          <li>Painted them bright, distinct colors so the camera could tell them apart.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fixes">
+  <div class="wrap">
+    <h2>What went wrong, and the fix</h2>
+    <div class="fixes">
+      <div class="fix"><div class="p"><span class="k">Problem</span>The small model placed an order when asked an unrelated question, and gave different drinks for the same request.</div><div class="f"><span class="k">Fix</span>Match exact names and aliases in code first, and require a "yes" before any order reaches the arm.</div></div>
+      <div class="fix"><div class="p"><span class="k">Problem</span>The tilted camera and dim lab light put bottle positions several centimeters off, more than a fingertip side grasp can tolerate.</div><div class="f"><span class="k">Fix</span>Use the bottom edge of each color blob, and have the arm move every bottle onto an exact spot before pouring.</div></div>
+      <div class="fix"><div class="p"><span class="k">Problem</span>Adding a camera to the simulation crashed Gazebo.</div><div class="f"><span class="k">Fix</span>Traced it in the logs to the robot loading a second rendering engine, and cleaned the robot description used to spawn it.</div></div>
+      <div class="fix"><div class="p"><span class="k">Problem</span>On the real arm, a stopped run could leave MoveIt thinking the gripper still held a bottle, which blocked all planning.</div><div class="f"><span class="k">Fix</span>A "get clear" routine that releases anything held, clears stale objects, lifts and returns home before every run.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <ul class="results prose">
+      <li>In simulation, "an orange please" and "something grape flavored" each produced the right drink: poured, stirred and back to the home pose.</li>
+      <li>On the real arm, the red and blue bottles were found, arranged and poured. Camera calibration fit the six table dots to within 2 mm.</li>
+      <li>Yellow paint on PLA was the hardest color to detect under the lab lights, so the yellow bottle was pinned to its taped spot.</li>
+      <li>Next: a better camera pointing straight down, bottles printed in their final colors, pouring that measures volume, and voice ordering with a microphone.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="paper.pdf">Read the paper (PDF)</a>
+      <a href="https://www.linkedin.com/in/charlie-kley">LinkedIn</a>
+    </div>
+    <p>Built with ROS 2, MoveIt 2, Gazebo, OpenCV, llama-cpp-python and a Kinova Gen3 Lite. Charlie Kley, Duke University.</p>
+  </div>
+</footer>
+
+<script>
+// ---- video ----
+(function(){
+  const id = (window.VIDEO_ID || "").trim();
+  if (!id) return;
+  const box = document.getElementById("video");
+  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+    '" title="Robot bartender video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+})();
+
+// ---- order demo: same menu and rules as the robot's first layer ----
+const MENU = {
+  orange: {mix:["red","yellow"], color:"var(--orange)", aliases:["sunset","tequila sunrise"]},
+  green:  {mix:["blue","yellow"], color:"var(--green)",  aliases:["lime","margarita"]},
+  purple: {mix:["red","blue"],    color:"var(--purple)", aliases:["grape","violet"]}
+};
+const YES = ["yes","yeah","yep","yup","sure","correct","right","ok","okay","absolutely","definitely","please"];
+const NO = ["no","nope","nah","wrong","cancel","not"];
+const STEER = "What can I get you to drink?";
+let pending = null;
+const log = document.getElementById("log"), fill = document.getElementById("fill"), recipe = document.getElementById("recipe");
+
+function say(text, who){
+  const d = document.createElement("div");
+  d.className = "msg " + who; d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function words(t){ return (t.toLowerCase().match(/[a-z']+/g) || []); }
+function findDrinks(t){
+  const low = t.toLowerCase(), found = [];
+  for (const [name, d] of Object.entries(MENU)) {
+    if ([name, ...d.aliases].some(term => new RegExp("\\b" + term + "\\b").test(low))) found.push(name);
+  }
+  return found;
+}
+function article(w){ return /^[aeiou]/.test(w) ? "an" : "a"; }
+function pour(name){
+  const d = MENU[name];
+  fill.style.height = "0"; recipe.textContent = "Pouring " + d.mix[0] + "...";
+  fill.style.backgroundColor = "var(--" + d.mix[0] + ")";
+  setTimeout(() => { fill.style.height = "40%"; }, 50);
+  setTimeout(() => { recipe.textContent = "Pouring " + d.mix[1] + "..."; fill.style.backgroundColor = "var(--" + d.mix[1] + ")"; fill.style.height = "70%"; }, 1000);
+  setTimeout(() => { fill.style.backgroundColor = d.color; recipe.textContent = name[0].toUpperCase() + name.slice(1) + ": 1 oz " + d.mix[0] + " + 1 oz " + d.mix[1] + ", stirred."; }, 2000);
+}
+function respond(text){
+  const w = words(text);
+  if (pending) {
+    const drink = pending; pending = null;
+    const yes = w.some(x => YES.includes(x)), no = w.some(x => NO.includes(x));
+    if (yes && !no) { say("Great, one " + drink + " coming up!", "bot"); pour(drink); return; }
+    if (no && w.length <= 3) { say("No problem. " + STEER, "bot"); return; }
+  }
+  const found = findDrinks(text);
+  if (found.length === 1) { pending = found[0]; say("You'd like " + article(found[0]) + " " + found[0] + ", is that right?", "bot"); return; }
+  if (found.length > 1) { say("Just one at a time, please. Which would you like: " + found.join(", ") + "?", "bot"); return; }
+  say("I can make orange, green or purple. " + STEER, "bot");
+}
+function send(text){
+  text = text.trim(); if (!text) return;
+  say(text, "you"); setTimeout(() => respond(text), 350);
+}
+document.getElementById("ask").addEventListener("submit", e => {
+  e.preventDefault(); const q = document.getElementById("q"); send(q.value); q.value = "";
+});
+document.getElementById("chips").addEventListener("click", e => {
+  if (e.target.tagName === "BUTTON") send(e.target.textContent);
+});
+say("Hi! I can make orange, green or purple. " + STEER, "bot");
+</script>
+</body>
+</html>
