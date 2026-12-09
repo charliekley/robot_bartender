@@ -51,6 +51,8 @@ header{padding:56px 0 48px}
 .byline{color:var(--muted);margin-top:18px;font-size:15px}
 .video{margin-top:40px;aspect-ratio:16/9;background:var(--ink);border-radius:6px;overflow:hidden;position:relative}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vcap{font-size:14px;color:var(--muted);margin:8px 0 0}
+.video #yt,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video .soon{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8e1;text-align:center;padding:24px}
 
 /* animated order flow */
@@ -128,6 +130,7 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
   <p class="lede">A Kinova Gen3 Lite arm that takes a drink order in plain language, finds the ingredients with a camera, then pours and stirs.</p>
   <p class="byline">Charlie Kley, with Jack Johnston, Mckayla Dockham and Kalkidan Behailu. Final project, Intro to Robotics and Automation, Duke University, Fall 2026.</p>
   <div class="video" id="video"><div class="soon">The full run video will go here.</div></div>
+  <p class="vcap">Full run, played muted at 2x speed. Use the gear icon in the player to change the speed.</p>
 </header>
 
 <section id="how">
@@ -223,13 +226,37 @@ footer{padding:48px 0 64px;border-top:1px solid var(--line);font-size:15px;color
 </footer>
 
 <script>
-// ---- video ----
+// ---- video: muted autoplay at 2x (YouTube IFrame API) ----
 (function(){
   const id = (window.VIDEO_ID || "").trim();
   if (!id) return;
   const box = document.getElementById("video");
-  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
-    '" title="Robot bartender video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.innerHTML = '<div id="yt"></div>';
+  let done = false;
+  function plain(){            // fallback if the YouTube API cannot load
+    if (done) return; done = true;
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+      '?mute=1&playsinline=1&rel=0" title="Robot bartender full run video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  }
+  window.onYouTubeIframeAPIReady = function(){
+    if (done) return;          // the fallback already took over
+    done = true;
+    new YT.Player("yt", {
+      host: "https://www.youtube-nocookie.com",
+      videoId: id,
+      playerVars: {autoplay: calm ? 0 : 1, mute: 1, playsinline: 1, rel: 0},
+      events: {
+        onReady: e => { e.target.mute(); e.target.setPlaybackRate(2); if (!calm) e.target.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && e.target.getPlaybackRate() !== 2 && !box.dataset.rateSet) { box.dataset.rateSet = "1"; e.target.setPlaybackRate(2); } }
+      }
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  tag.onerror = plain;
+  document.head.appendChild(tag);
+  setTimeout(plain, 6000);
 })();
 
 // ---- animated order: same menu as the robot's recipes.yaml ----
